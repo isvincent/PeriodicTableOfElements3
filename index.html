@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="description" content="以 118 個化學元素週期表為內容、3D 科學實驗教室為場景的互動網頁應用程式，結合 Three.js 立體幾何光影、全息原子軌道、焰色反應與 Tone.js 合成音訊，支援 RWD 與 PWA 離線安裝。" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="3D週期表教室" />
+
+  <title>3D 化學週期表互動實驗教室 ｜ Three.js × Tone.js</title>
+
+  <!-- PWA Manifest 與多平台應用程式圖示 -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Tone.js 合成音訊引擎 -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- WebGL 3D 教室場景畫布容器 -->
+  <div id="canvas-container" aria-label="3D 化學實驗教室互動畫布"></div>
+
+  <!-- 頂部導覽與「回到全景」控制列 -->
+  <header id="top-hud">
+    <div class="brand-block">
+      <div class="brand-badge">3D 科學實驗室</div>
+      <div class="brand-titles">
+        <div class="title-row">
+          <h1>化學元素週期表互動教室</h1>
+          <span id="offline-badge" class="offline-pill hidden" title="目前處於離線快取運作模式">⚡ 離線可用</span>
+        </div>
+        <p class="control-guide">桌面：拖曳旋轉・滾輪縮放・點擊互動 ｜ 手機：單指旋轉・雙指縮放</p>
+      </div>
+    </div>
+
+    <nav class="camera-nav" aria-label="鏡頭快速切換">
+      <button id="btn-panorama" class="btn-primary" type="button" title="將鏡頭平滑拉回教室全景">
+        🏠 回到全景
+      </button>
+      <button data-cam="periodicWall" class="btn-glass" type="button">週期表主牆</button>
+      <button data-cam="atomHolo" class="btn-glass" type="button">全息原子儀</button>
+      <button data-cam="labBench" class="btn-glass" type="button">焰色實驗桌</button>
+      <button data-cam="smartBoard" class="btn-glass" type="button">智慧黑板</button>
+      <button data-cam="dashboards" class="btn-glass" type="button">輻射與環境錶</button>
+      <button id="btn-audio-toggle" class="btn-accent" type="button">🔊 音效：開啟</button>
+      <button id="btn-pwa-install" class="btn-install hidden" type="button" title="將 3D 週期表教室安裝至桌面或主畫面">
+        📲 安裝 APP
+      </button>
+    </nav>
+  </header>
+
+  <!-- 左側（行動端底部抽屜式）可收合元素詳情與實驗室溫控面板 -->
+  <aside id="element-info-panel" aria-label="化學元素檔案與環境控制台">
+    <div class="panel-header-bar">
+      <span class="panel-title">🧪 元素檔案與環境控制台</span>
+      <button id="btn-toggle-panel" type="button">收合面板 ▼</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="el-summary-row">
+        <div id="el-badge" class="el-badge">
+          <span id="el-z">#11</span>
+          <strong id="el-symbol">Na</strong>
+          <small id="el-name-zh">鈉</small>
+        </div>
+
+        <div class="el-meta">
+          <div class="el-title-line">
+            <span id="el-name-en">Sodium</span>
+            <span id="el-category" class="category-pill">鹼金屬</span>
+          </div>
+          <div class="kv-grid">
+            <div><span>目前物態：</span><b id="el-state">固態</b></div>
+            <div><span>原子量：</span><b id="el-mass">22.99 u</b></div>
+            <div><span>熔／沸點：</span><b id="el-melt-boil">370.9 K ／ 1156 K</b></div>
+            <div><span>電子殼層：</span><b id="el-shells">2 - 8 - 1</b></div>
+            <div class="full-span"><span>焰色／輻射：</span><b id="el-flame">明亮金黃（鈉雙線焰色）</b></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="el-desc" class="el-desc">
+        質地柔軟可用小刀切開的活潑鹼金屬，遇水劇烈反應；氯化鈉即日常食鹽，焰色呈明亮金黃色。
+      </p>
+
+      <div class="controls-section">
+        <div class="control-row">
+          <label for="element-quick-select">快速選取 118 元素：</label>
+          <div class="inline-flex">
+            <select id="element-quick-select"></select>
+            <button id="btn-random-el" class="btn-mini" type="button" title="隨機探索一個化學元素">🎲 隨機</button>
+          </div>
+        </div>
+
+        <div class="quick-chips">
+          <button type="button" data-pick-z="1">1 氫 H</button>
+          <button type="button" data-pick-z="3">3 鋰 Li</button>
+          <button type="button" data-pick-z="6">6 碳 C</button>
+          <button type="button" data-pick-z="11">11 鈉 Na</button>
+          <button type="button" data-pick-z="29">29 銅 Cu</button>
+          <button type="button" data-pick-z="79">79 金 Au</button>
+          <button type="button" data-pick-z="80">80 汞 Hg</button>
+          <button type="button" data-pick-z="92">92 鈾 U</button>
+          <button type="button" data-pick-z="118">118 氣奧 Og</button>
+        </div>
+
+        <div class="control-row">
+          <label for="category-filter">週期表族系高亮篩選：</label>
+          <select id="category-filter">
+            <option value="all">顯示全部 118 個元素</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <div class="slider-label-row">
+            <label for="temp-slider">教室模擬溫度（連動三相物態）：</label>
+            <strong id="temp-label">298 K (+25°C)</strong>
+          </div>
+          <input id="temp-slider" type="range" min="1" max="4500" step="1" value="298" />
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 人物與器材互動對話通知卡 -->
+  <div id="dialogue-toast" role="status" aria-live="polite">
+    <div class="toast-head">
+      <strong id="toast-speaker">林老師（化學專任教師）</strong>
+      <button id="btn-close-toast" type="button" aria-label="關閉訊息">✕</button>
+    </div>
+    <p id="toast-text">
+      歡迎來到 3D 化學週期表實驗教室！直接點擊牆上的 118 個立體元素方塊、講台全息原子儀、本生燈、離心機、推車，或點擊我與同學們對話互動吧！
+    </p>
+  </div>
+
+  <!-- 滑鼠懸停 3D 物件提示浮標 -->
+  <div id="hover-tooltip" class="hidden"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "id": "./index.html",
+  "name": "3D 化學週期表互動實驗教室",
+  "short_name": "3D週期表教室",
+  "description": "以 118 個化學元素週期表為核心、3D 科學實驗教室為場景的互動教學應用程式，結合 Three.js 立體光影建模與 Tone.js 合成音訊。",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["education", "science", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "教室全景視角",
+      "short_name": "回到全景",
+      "description": "開啟 3D 化學實驗教室全景總覽",
+      "url": "./index.html?view=panorama",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "118 元素週期表主牆",
+      "short_name": "週期表牆",
+      "description": "直接聚焦至 118 元素立體互動週期表牆",
+      "url": "./index.html?view=periodicWall",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "本生燈焰色反應實驗",
+      "short_name": "焰色實驗",
+      "description": "前往實驗桌觀察金屬離子特徵焰色反應",
+      "url": "./index.html?view=labBench",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

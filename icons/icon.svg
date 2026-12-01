@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="86" fill="none" stroke="url(#accent)" stroke-width="12" opacity="0.85"/>
+  <!-- 波耳原子軌道環 -->
+  <g transform="translate(256 256)" fill="none" stroke="#38bdf8" stroke-width="10" opacity="0.85">
+    <ellipse rx="176" ry="68" transform="rotate(-30)"/>
+    <ellipse rx="176" ry="68" transform="rotate(30)"/>
+    <ellipse rx="176" ry="68" transform="rotate(90)"/>
+  </g>
+  <!-- 電子發光球 -->
+  <circle cx="118" cy="176" r="16" fill="#facc15"/>
+  <circle cx="394" cy="336" r="16" fill="#4ade80"/>
+  <circle cx="256" cy="80" r="16" fill="#f472b6"/>
+  <!-- 中央元素方塊徽章 -->
+  <rect x="178" y="178" width="156" height="156" rx="24" fill="#131c2e" stroke="#38bdf8" stroke-width="8"/>
+  <text x="198" y="212" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">118</text>
+  <text x="256" y="276" fill="#38bdf8" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="800" text-anchor="middle">Ch</text>
+  <text x="256" y="316" fill="#f8fafc" font-family="Microsoft JhengHei, sans-serif" font-size="28" font-weight="700" text-anchor="middle">週期表</text>
+</svg>
